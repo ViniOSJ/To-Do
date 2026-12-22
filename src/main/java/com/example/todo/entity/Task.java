@@ -1,6 +1,13 @@
 package com.example.todo.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.PrePersist;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -10,15 +17,26 @@ import jakarta.persistence.Id;
 public class Task {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
    private Long id;
+   @NotBlank
+   @Size(max = 120)
    private String title;
+   @Size(max = 2000)
    private String description;
    private boolean completed;
+   @Enumerated(EnumType.STRING)
    private Priority priority;
    private LocalDateTime createdAt;
    private LocalDate dueDate;
 
     protected Task()    {
+    }
+
+    @PrePersist
+    void initializeCreatedAt() {
+        if (createdAt == null) createdAt = LocalDateTime.now();
+        if (priority == null) priority = Priority.MEDIUM;
     }
 
     public Task(String title, Priority priority )   {
